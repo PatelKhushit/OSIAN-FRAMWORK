@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build frontend
+        run: npm run build --if-present
+      - name: Run tests
+        run: npm run test
+
+# Optional: add a deploy job that uses secrets (e.g. RENDER_API_KEY, VERCEL_TOKEN)
+# Keep deployment steps commented out here; configure per-repo secrets before enabling.
+#
+# deploy:
+#   needs: build
+#   runs-on: ubuntu-latest
+#   steps:
+#     - uses: actions/checkout@v4
+#     - uses: actions/setup-node@v4
+#       with:
+#         node-version: '18'
+#     - name: Deploy to Render (example)
+#       env:
+#         RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+#         RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+#       run: |
+#         echo "Configure deploy step to call Render/Vercel API here"
