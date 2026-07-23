@@ -48,6 +48,14 @@ npm test
 
 Runs the backend integration suite (`node:test` + `supertest` + `mongodb-memory-server`, an in-process real MongoDB — not a mock) covering auth, RBAC, tools, categories, favorites, reviews (including rating recompute), and search.
 
+### Linting
+
+```
+npm run lint
+```
+
+ESLint flat config (`eslint.config.js`) covering both `src/` (React) and `server/` (Node/ESM).
+
 ### Admin password rotation
 
 ```
@@ -55,6 +63,50 @@ npm run rotate-admin
 ```
 
 Generates a new admin password and updates the account in MongoDB.
+
+## Project structure
+
+```
+server/
+  config/       env validation, Mongoose connection, shared enums
+  models/       Mongoose schemas (User, RefreshToken, Category, Tool, PremiumService, Favorite, Review, Log)
+  controllers/  request handlers (wrapped in asyncHandler, throw ApiError)
+  routes/       Express routers — auth/RBAC middleware + validators only, no business logic
+  middleware/   protect/authorize, rate limiters, centralized error handler
+  services/     cross-cutting logic reused across controllers (tokens, search query building, rating recompute)
+  validators/   express-validator chains
+  scripts/      seed.js, rotateAdmin.js, generate-admin-env.js
+  tests/        node:test + supertest integration suite
+src/
+  api/          one thin axios wrapper module per backend resource
+  pages/        route-level components (public/, dashboard/, admin/)
+  components/   reusable components; components/ui/ holds design-system primitives
+  layouts/      MainLayout / DashboardLayout / AdminLayout (nested React Router routes)
+  hooks/        useDebounce, useFavorites, usePagination
+  contexts/     auth (session) and toast (notifications)
+```
+
+## API endpoints
+
+All routes are under `/api`. See `server/routes/index.js` for the full mount list.
+
+| Resource | Base path | Notes |
+|---|---|---|
+| Auth | `/api/auth` | register, login, refresh, logout, logout-all |
+| Users | `/api/users` | `/me` self-service; admin list/get/update/delete |
+| Categories | `/api/categories` | public list/detail; admin CRUD |
+| Tools | `/api/tools` | public list (search/filter/sort/paginate)/detail/visit; admin CRUD; nested reviews |
+| Favorites | `/api/favorites` | authenticated user's own favorites |
+| Reviews | `/api/reviews` | `/me`; admin list + approve/reject |
+| Premium Services | `/api/premium-services` | public active listings; admin CRUD |
+| Search | `/api/search` | typeahead (prefix match) |
+| History | `/api/history` | derived from the Log collection |
+| Analytics | `/api/analytics` | admin-only: overview, per-tool stats, signup growth |
+| Logs | `/api/logs` | admin-only, read-only audit trail |
+
+## Known deferred items
+
+- `npm audit` reports one moderate advisory (esbuild/Vite dev-server CORS issue) that only affects `npm run dev` locally, not the production build or deployed app. Fixing it requires a Vite 5→8 major-version bump; deliberately deferred to its own upgrade pass rather than forced in blind.
 
 ## Authentication design
 
@@ -81,3 +133,15 @@ Generates a new admin password and updates the account in MongoDB.
 1. Create a cluster and a database user.
 2. Whitelist `0.0.0.0/0` (or Render's egress IPs) for network access.
 3. Copy the connection string into `MONGODB_URI`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

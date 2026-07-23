@@ -14,7 +14,7 @@ export const protect = asyncHandler(async (req, res, next) => {
   let decoded;
   try {
     decoded = verifyAccessToken(token);
-  } catch (error) {
+  } catch {
     throw ApiError.unauthorized('Invalid or expired token');
   }
 
