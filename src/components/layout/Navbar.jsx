@@ -1,63 +1,47 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { Search, Menu, LayoutDashboard, ShieldCheck, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from '../../contexts/auth.jsx';
-import { useDebounce } from '../../hooks/useDebounce.js';
-import * as searchApi from '../../api/search.api.js';
 import Button from '../ui/Button.jsx';
+import Sheet from '../ui/Sheet.jsx';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '../ui/DropdownMenu.jsx';
 import { cn } from '../../lib/utils.js';
 
-const navLinkClass = ({ isActive }) => cn('text-sm font-medium transition', isActive ? 'text-cyan-300' : 'text-slate-300 hover:text-white');
+// cmdk is a meaningful chunk of bundle weight for a feature only used
+// on-demand (Cmd+K or the search-button click) — load it lazily rather
+// than shipping it in every page's initial bundle via Navbar.
+const CommandPalette = lazy(() => import('../ui/CommandPalette.jsx'));
+
+const navLinkClass = ({ isActive }) => cn('text-sm font-semibold transition', isActive ? 'text-foreground' : 'text-foreground-secondary hover:text-foreground');
 
 export default function Navbar() {
   const { user, loading, logout, isAdmin } = useAuth();
-  const navigate = useNavigate();
-  const [query, setQuery] = useState('');
-  const [suggestions, setSuggestions] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const debouncedQuery = useDebounce(query, 300);
-  const containerRef = useRef(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteLoaded, setPaletteLoaded] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    if (!debouncedQuery.trim()) {
-      setSuggestions(null);
-      return undefined;
-    }
-    let cancelled = false;
-    searchApi
-      .globalSearch(debouncedQuery)
-      .then((res) => {
-        if (!cancelled) setSuggestions(res.data);
-      })
-      .catch(() => {
-        if (!cancelled) setSuggestions(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [debouncedQuery]);
-
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
-        setSuggestions(null);
+    function handleKeyDown(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteLoaded(true);
+        setPaletteOpen((open) => !open);
       }
     }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    setSuggestions(null);
-    navigate(query.trim() ? `/tools?search=${encodeURIComponent(query.trim())}` : '/tools');
+  const openPalette = () => {
+    setPaletteLoaded(true);
+    setPaletteOpen(true);
   };
 
-  const hasSuggestions = suggestions && (suggestions.tools?.length > 0 || suggestions.categories?.length > 0);
-
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-900/50 bg-slate-950/85 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 py-4 lg:px-8">
-        <Link to="/" className="text-lg font-semibold tracking-wide text-cyan-300">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/70 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-container items-center gap-4 px-6 py-4 lg:px-8">
+        <Link to="/" className="flex items-center gap-2 text-base font-semibold tracking-tight text-foreground">
+          <span className="h-2 w-2 rounded-full bg-foreground" aria-hidden="true" />
           BlackVault
         </Link>
 
@@ -70,90 +54,126 @@ export default function Navbar() {
           </NavLink>
         </nav>
 
-        <div className="relative order-last w-full flex-1 md:order-none md:w-auto" ref={containerRef}>
-          <form onSubmit={handleSubmit}>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              type="search"
-              placeholder="Search OSINT tools…"
-              className="w-full rounded-full border border-slate-700 bg-slate-900/80 px-4 py-2 text-sm text-white outline-none transition focus:border-cyan-500 md:w-72"
-            />
-          </form>
-          {hasSuggestions && (
-            <div className="absolute z-40 mt-2 w-full rounded-2xl border border-slate-800 bg-slate-900 p-2 shadow-xl shadow-slate-950/50">
-              {suggestions.tools.map((tool) => (
-                <Link
-                  key={tool._id}
-                  to={`/tools/${tool.slug}`}
-                  onClick={() => setSuggestions(null)}
-                  className="block rounded-xl px-3 py-2 text-sm text-slate-200 transition hover:bg-slate-800"
-                >
-                  <span className="font-medium text-white">{tool.name}</span>
-                  {tool.category?.name && <span className="ml-2 text-xs text-slate-500">{tool.category.name}</span>}
-                </Link>
-              ))}
-              {suggestions.categories.map((category) => (
-                <Link
-                  key={category._id}
-                  to={`/categories/${category.slug}`}
-                  onClick={() => setSuggestions(null)}
-                  className="block rounded-xl px-3 py-2 text-sm text-slate-400 transition hover:bg-slate-800"
-                >
-                  {category.icon} {category.name}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={openPalette}
+          aria-label="Search tools and categories"
+          className="focus-glow ml-2 flex flex-1 items-center gap-2 rounded-full border border-border bg-white/[0.03] px-4 py-2 text-sm text-foreground-muted transition hover:border-white/20 md:ml-6 md:max-w-xs"
+        >
+          <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="hidden truncate sm:block">Search tools, categories…</span>
+          <kbd aria-hidden="true" className="ml-auto hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] sm:block">
+            ⌘K
+          </kbd>
+        </button>
 
         <div className="ml-auto flex items-center gap-3">
           {loading ? (
-            <span className="text-sm text-slate-500">…</span>
+            <span className="text-sm text-foreground-muted">…</span>
           ) : user ? (
-            <div className="relative" onMouseLeave={() => setMenuOpen(false)}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((v) => !v)}
-                className="flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/70 px-3 py-2 text-sm text-slate-200 transition hover:border-cyan-500/50"
-              >
-                {user.username}
-              </button>
-              {menuOpen && (
-                <div className="absolute right-0 z-40 mt-2 w-48 rounded-2xl border border-slate-800 bg-slate-900 p-2 shadow-xl shadow-slate-950/50">
-                  <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-slate-800">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`Account menu for ${user.username}`}
+                  className="focus-glow flex items-center gap-2 rounded-full border border-border bg-white/[0.03] px-3 py-2 text-sm text-foreground-secondary transition hover:border-white/20 hover:text-foreground"
+                >
+                  <UserRound className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{user.username}</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem asChild>
+                  <Link to="/dashboard">
+                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                     Dashboard
                   </Link>
-                  {isAdmin && (
-                    <Link to="/admin" onClick={() => setMenuOpen(false)} className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-slate-800">
+                </DropdownMenuItem>
+                {isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin">
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                       Admin Panel
                     </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      logout();
-                    }}
-                    className="block w-full rounded-xl px-3 py-2 text-left text-sm text-rose-300 hover:bg-slate-800"
-                  >
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => logout()} className="text-red-300 data-[highlighted]:text-red-200">
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
-            <>
+            <div className="hidden items-center gap-4 sm:flex">
               <Link to="/login" className={navLinkClass({ isActive: false })}>
                 Login
               </Link>
               <Link to="/register">
                 <Button size="small">Get started</Button>
               </Link>
-            </>
+            </div>
           )}
+
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={mobileNavOpen}
+            className="focus-glow rounded-full border border-border p-2 text-foreground-secondary transition hover:text-foreground md:hidden"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
         </div>
       </div>
+
+      {paletteLoaded && (
+        <Suspense fallback={null}>
+          <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+        </Suspense>
+      )}
+
+      <Sheet open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} title="Menu" side="right">
+        <nav className="flex flex-col gap-1">
+          <NavLink to="/tools" onClick={() => setMobileNavOpen(false)} className={({ isActive }) => cn('rounded-xl px-3 py-2.5 text-sm font-medium', isActive ? 'bg-white/[0.06] text-foreground' : 'text-foreground-secondary')}>
+            Explore Tools
+          </NavLink>
+          <NavLink to="/categories" onClick={() => setMobileNavOpen(false)} className={({ isActive }) => cn('rounded-xl px-3 py-2.5 text-sm font-medium', isActive ? 'bg-white/[0.06] text-foreground' : 'text-foreground-secondary')}>
+            Categories
+          </NavLink>
+          {user ? (
+            <>
+              <NavLink to="/dashboard" onClick={() => setMobileNavOpen(false)} className={({ isActive }) => cn('rounded-xl px-3 py-2.5 text-sm font-medium', isActive ? 'bg-white/[0.06] text-foreground' : 'text-foreground-secondary')}>
+                Dashboard
+              </NavLink>
+              {isAdmin && (
+                <NavLink to="/admin" onClick={() => setMobileNavOpen(false)} className={({ isActive }) => cn('rounded-xl px-3 py-2.5 text-sm font-medium', isActive ? 'bg-white/[0.06] text-foreground' : 'text-foreground-secondary')}>
+                  Admin Panel
+                </NavLink>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  logout();
+                }}
+                className="rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-300"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" onClick={() => setMobileNavOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground-secondary">
+                Login
+              </NavLink>
+              <NavLink to="/register" onClick={() => setMobileNavOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground-secondary">
+                Register
+              </NavLink>
+            </>
+          )}
+        </nav>
+      </Sheet>
     </header>
   );
 }

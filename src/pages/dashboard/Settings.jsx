@@ -4,6 +4,7 @@ import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
 import Button from '../../components/ui/Button.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
+import Reveal from '../../components/motion/Reveal.jsx';
 import { useAuth } from '../../contexts/auth.jsx';
 import { useToast } from '../../contexts/toast.jsx';
 import * as usersApi from '../../api/users.api.js';
@@ -46,46 +47,52 @@ export default function Settings() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold text-white">Settings</h1>
-        <p className="mt-2 text-sm text-slate-400">Manage your account security.</p>
-      </div>
+      <Reveal>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
+          <p className="mt-2 text-sm text-foreground-secondary">Manage your account security.</p>
+        </div>
+      </Reveal>
 
-      <Card className="max-w-xl">
-        <h2 className="text-lg font-semibold text-white">Change password</h2>
-        <form onSubmit={handlePasswordSubmit} className="mt-4 space-y-4">
-          <Input
-            label="Current password"
-            type="password"
-            value={passwordForm.currentPassword}
-            onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-            required
-            autoComplete="current-password"
-          />
-          <Input
-            label="New password"
-            type="password"
-            value={passwordForm.newPassword}
-            onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-            required
-            minLength={6}
-            autoComplete="new-password"
-          />
-          <Button type="submit" disabled={saving}>
-            {saving ? 'Updating…' : 'Update password'}
+      <Reveal>
+        <Card className="max-w-xl">
+          <h2 className="text-lg font-semibold text-foreground">Change password</h2>
+          <form onSubmit={handlePasswordSubmit} className="mt-4 space-y-4">
+            <Input
+              label="Current password"
+              type="password"
+              value={passwordForm.currentPassword}
+              onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+              required
+              autoComplete="current-password"
+            />
+            <Input
+              label="New password"
+              type="password"
+              value={passwordForm.newPassword}
+              onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+              required
+              minLength={6}
+              autoComplete="new-password"
+            />
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Updating…' : 'Update password'}
+            </Button>
+          </form>
+        </Card>
+      </Reveal>
+
+      <Reveal>
+        <Card glow={false} className="max-w-xl border-red-900/30">
+          <h2 className="text-lg font-semibold text-red-300">Danger zone</h2>
+          <p className="mt-2 text-sm text-foreground-secondary">
+            Deactivating your account will sign you out and disable access. This can be reversed by an administrator.
+          </p>
+          <Button variant="danger" className="mt-4" onClick={() => setConfirmOpen(true)}>
+            Deactivate account
           </Button>
-        </form>
-      </Card>
-
-      <Card className="max-w-xl border-rose-900/40">
-        <h2 className="text-lg font-semibold text-rose-300">Danger zone</h2>
-        <p className="mt-2 text-sm text-slate-400">
-          Deactivating your account will sign you out and disable access. This can be reversed by an administrator.
-        </p>
-        <Button variant="danger" className="mt-4" onClick={() => setConfirmOpen(true)}>
-          Deactivate account
-        </Button>
-      </Card>
+        </Card>
+      </Reveal>
 
       <ConfirmDialog
         open={confirmOpen}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import ToolGrid from '../../components/ToolGrid.jsx';
+import Reveal from '../../components/motion/Reveal.jsx';
 import { useFavorites } from '../../hooks/useFavorites.js';
 import * as favoritesApi from '../../api/favorites.api.js';
 
@@ -25,8 +26,12 @@ export default function Favorites() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-white">My Favorites</h1>
-      <p className="mt-2 text-sm text-slate-400">Tools you&apos;ve bookmarked for quick access.</p>
+      <Reveal>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">My Favorites</h1>
+          <p className="mt-2 text-sm text-foreground-secondary">Tools you&apos;ve bookmarked for quick access.</p>
+        </div>
+      </Reveal>
       <div className="mt-6">
         <ToolGrid
           tools={tools}

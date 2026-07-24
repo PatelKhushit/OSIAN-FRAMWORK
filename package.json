@@ -14,8 +14,12 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.0",
     "axios": "^1.18.1",
     "bcrypt": "^6.0.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
     "dotenv": "^17.4.2",
@@ -25,11 +29,16 @@
     "express-validator": "^7.0.1",
     "helmet": "^6.0.0",
     "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^1.26.0",
     "mongoose": "^9.8.0",
     "morgan": "^1.10.0",
+    "motion": "^12.42.2",
+    "radix-ui": "^1.6.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

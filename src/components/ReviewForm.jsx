@@ -14,9 +14,9 @@ export default function ReviewForm({ onSubmit, submitting, initialRating = 0, in
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl border border-slate-800 bg-slate-950/60 p-5">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border bg-surface p-5">
       <div>
-        <p className="mb-2 text-sm text-slate-300">Your rating</p>
+        <p className="mb-2 text-sm text-foreground-secondary">Your rating</p>
         <RatingStars value={rating} onChange={setRating} size="lg" />
       </div>
       <Textarea
@@ -28,7 +28,7 @@ export default function ReviewForm({ onSubmit, submitting, initialRating = 0, in
       <Button type="submit" disabled={!rating || submitting}>
         {submitting ? 'Submitting…' : 'Submit review'}
       </Button>
-      <p className="text-xs text-slate-500">Reviews are moderated and will appear publicly once approved.</p>
+      <p className="text-xs text-foreground-muted">Reviews are moderated and will appear publicly once approved.</p>
     </form>
   );
 }

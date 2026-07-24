@@ -1,13 +1,14 @@
 import { NavLink } from 'react-router-dom';
+import { LayoutGrid, Heart, Clock, Star, User, Settings } from 'lucide-react';
 import { cn } from '../../lib/utils.js';
 
 const LINKS = [
-  { to: '/dashboard', label: 'Overview', end: true },
-  { to: '/dashboard/favorites', label: 'Favorites' },
-  { to: '/dashboard/history', label: 'History' },
-  { to: '/dashboard/reviews', label: 'My Reviews' },
-  { to: '/dashboard/profile', label: 'Profile' },
-  { to: '/dashboard/settings', label: 'Settings' },
+  { to: '/dashboard', label: 'Overview', end: true, icon: LayoutGrid },
+  { to: '/dashboard/favorites', label: 'Favorites', icon: Heart },
+  { to: '/dashboard/history', label: 'History', icon: Clock },
+  { to: '/dashboard/reviews', label: 'My Reviews', icon: Star },
+  { to: '/dashboard/profile', label: 'Profile', icon: User },
+  { to: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function DashboardSidebar() {
@@ -20,11 +21,12 @@ export default function DashboardSidebar() {
           end={link.end}
           className={({ isActive }) =>
             cn(
-              'whitespace-nowrap rounded-2xl px-4 py-3 text-sm font-medium transition',
-              isActive ? 'bg-cyan-500/10 text-cyan-300' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+              'focus-glow flex items-center gap-2.5 whitespace-nowrap rounded-2xl px-4 py-3 text-sm font-medium transition',
+              isActive ? 'bg-white/[0.06] text-foreground' : 'text-foreground-secondary hover:bg-white/[0.03] hover:text-foreground'
             )
           }
         >
+          <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
           {link.label}
         </NavLink>
       ))}

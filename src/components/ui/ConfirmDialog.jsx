@@ -26,7 +26,7 @@ export default function ConfirmDialog({
         </>
       }
     >
-      {message && <p className="text-sm text-slate-300">{message}</p>}
+      {message && <p className="text-sm text-foreground-secondary">{message}</p>}
     </Modal>
   );
 }

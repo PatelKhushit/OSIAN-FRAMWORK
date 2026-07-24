@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Plus, Trash2, Sparkles } from 'lucide-react';
 import Card from '../../components/ui/Card.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -7,6 +8,10 @@ import Input from '../../components/ui/Input.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import Tooltip from '../../components/ui/Tooltip.jsx';
+import Reveal from '../../components/motion/Reveal.jsx';
+import Stagger, { StaggerItem } from '../../components/motion/Stagger.jsx';
 import { useToast } from '../../contexts/toast.jsx';
 import * as premiumApi from '../../api/premiumServices.api.js';
 import * as toolsApi from '../../api/tools.api.js';
@@ -81,39 +86,50 @@ export default function AdminPremium() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-white">Premium Listings</h1>
-          <p className="mt-2 text-sm text-slate-400">Feature or sponsor tools on the landing page.</p>
+      <Reveal>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Premium Listings</h1>
+            <p className="mt-2 text-sm text-foreground-secondary">Feature or sponsor tools on the landing page.</p>
+          </div>
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Add Premium Listing
+          </Button>
         </div>
-        <Button onClick={openCreate}>+ Add Premium Listing</Button>
-      </div>
+      </Reveal>
 
       <div className="mt-6 space-y-3">
         {services === null ? (
           Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20" />)
         ) : services.length === 0 ? (
-          <p className="text-sm text-slate-400">No premium listings yet.</p>
+          <EmptyState icon={Sparkles} title="No premium listings yet" description="Feature a tool to give it priority placement." />
         ) : (
-          services.map((service) => (
-            <Card key={service._id} className="flex flex-wrap items-center justify-between gap-4 p-5">
-              <div>
-                <p className="font-semibold text-white">{service.tool?.name}</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {service.planName} • priority {service.priority}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant={service.isActive ? 'success' : 'default'}>{service.isActive ? 'Active' : 'Inactive'}</Badge>
-                <Button variant="secondary" size="small" onClick={() => handleToggleActive(service)}>
-                  {service.isActive ? 'Deactivate' : 'Activate'}
-                </Button>
-                <Button variant="ghost" size="small" onClick={() => setPendingDelete(service)}>
-                  Remove
-                </Button>
-              </div>
-            </Card>
-          ))
+          <Stagger mode="mount" itemKey={services.map((s) => s._id).join(',')} className="space-y-3">
+            {services.map((service) => (
+              <StaggerItem key={service._id}>
+                <Card glow={false} className="flex flex-wrap items-center justify-between gap-4 p-5">
+                  <div>
+                    <p className="font-semibold text-foreground">{service.tool?.name}</p>
+                    <p className="mt-1 text-xs text-foreground-muted">
+                      {service.planName} • priority {service.priority}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={service.isActive ? 'success' : 'default'}>{service.isActive ? 'Active' : 'Inactive'}</Badge>
+                    <Button variant="secondary" size="small" onClick={() => handleToggleActive(service)}>
+                      {service.isActive ? 'Deactivate' : 'Activate'}
+                    </Button>
+                    <Tooltip content="Remove listing">
+                      <Button variant="ghost" size="small" onClick={() => setPendingDelete(service)} aria-label={`Remove ${service.tool?.name} premium listing`}>
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
+                  </div>
+                </Card>
+              </StaggerItem>
+            ))}
+          </Stagger>
         )}
       </div>
 

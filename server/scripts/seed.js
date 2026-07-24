@@ -71,12 +71,12 @@ const DEMO_USERS = [
 ];
 
 const DEMO_REVIEWS = [
-  { tool: 'Shodan', rating: 5, comment: 'Indispensable for infrastructure recon. The filter syntax takes practice but is very powerful.', status: REVIEW_STATUS.APPROVED },
-  { tool: 'Shodan', rating: 4, comment: 'Great data, wish the free tier had a higher query limit.', status: REVIEW_STATUS.APPROVED },
-  { tool: 'Maltego', rating: 5, comment: 'The transform hub makes link analysis so much faster than manual pivoting.', status: REVIEW_STATUS.APPROVED },
-  { tool: 'VirusTotal', rating: 5, comment: 'First stop for any suspicious file or URL. Extremely reliable.', status: REVIEW_STATUS.APPROVED },
-  { tool: 'theHarvester', rating: 4, comment: 'Solid for a first pass, good default in any recon workflow.', status: REVIEW_STATUS.PENDING },
-  { tool: 'Sherlock', rating: 3, comment: 'Useful but returns a fair number of false positives on common usernames.', status: REVIEW_STATUS.PENDING },
+  { tool: 'PimEyes', rating: 5, comment: 'Unsettlingly effective facial recognition search. Handle results responsibly.', status: REVIEW_STATUS.APPROVED },
+  { tool: 'PimEyes', rating: 4, comment: 'Great hit rate, though the pricing tiers add up fast for regular use.', status: REVIEW_STATUS.APPROVED },
+  { tool: 'DeHashed', rating: 5, comment: 'Fast, well-indexed breach search. First stop for credential exposure checks.', status: REVIEW_STATUS.APPROVED },
+  { tool: 'Truecaller', rating: 5, comment: 'Caller ID coverage is excellent, spam detection is surprisingly accurate.', status: REVIEW_STATUS.APPROVED },
+  { tool: 'TinEye', rating: 4, comment: 'Solid for a first pass on image origin tracing, good default in any workflow.', status: REVIEW_STATUS.PENDING },
+  { tool: 'IPinfo', rating: 3, comment: 'Useful but free-tier accuracy on ISP data varies a fair bit by region.', status: REVIEW_STATUS.PENDING },
 ];
 
 async function seedDemoData(toolByName) {

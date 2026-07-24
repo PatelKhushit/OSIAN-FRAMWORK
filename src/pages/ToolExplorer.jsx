@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import ToolGrid from '../components/ToolGrid.jsx';
 import ToolFilters from '../components/ToolFilters.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
+import Button from '../components/ui/Button.jsx';
+import Sheet from '../components/ui/Sheet.jsx';
 import { useDebounce } from '../hooks/useDebounce.js';
 import { useFavorites } from '../hooks/useFavorites.js';
 import * as toolsApi from '../api/tools.api.js';
@@ -15,6 +18,7 @@ export default function ToolExplorer() {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchInput, setSearchInput] = useState(searchParams.get('search') || '');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const debouncedSearch = useDebounce(searchInput, 350);
   const lastWrittenSearch = useRef(searchParams.get('search') || '');
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -105,28 +109,48 @@ export default function ToolExplorer() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-      <div className="mb-8">
-        <p className="text-sm uppercase tracking-[0.3em] text-cyan-300">Tool Explorer</p>
-        <h1 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">Search the full BlackVault directory</h1>
-        <input
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search by name, description, or tag…"
-          className="mt-6 w-full max-w-xl rounded-full border border-slate-700 bg-slate-950/80 px-5 py-3 text-sm text-white outline-none focus:border-cyan-500"
-        />
+    <section className="mx-auto max-w-container px-6 py-12 lg:px-8">
+      <div className="mb-10">
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-foreground-muted">Tool Explorer</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Search the full BlackVault directory</h1>
+        <div className="mt-6 flex gap-3">
+          <div className="focus-within:border-white/25 relative flex-1 rounded-full border border-border bg-surface transition">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted" aria-hidden="true" />
+            <input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search by name, description, or tag…"
+              className="focus-glow w-full rounded-full bg-transparent py-3 pl-11 pr-5 text-sm text-foreground outline-none placeholder:text-foreground-muted"
+            />
+          </div>
+          <Button variant="secondary" className="shrink-0 lg:hidden" onClick={() => setMobileFiltersOpen(true)} aria-label="Open filters">
+            <SlidersHorizontal className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-        <ToolFilters categories={categories} filters={filters} onChange={updateFilters} />
+        <div className="hidden lg:block">
+          <ToolFilters categories={categories} filters={filters} onChange={updateFilters} />
+        </div>
         <div>
-          <div className="mb-4 text-sm text-slate-400">
-            {pagination ? `${pagination.totalItems} tool${pagination.totalItems === 1 ? '' : 's'} found` : ' '}
+          <div className="mb-4 text-sm text-foreground-muted">
+            {pagination ? `${pagination.totalItems} tool${pagination.totalItems === 1 ? '' : 's'} found` : ' '}
           </div>
           <ToolGrid tools={tools} loading={loading} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} />
           <Pagination pagination={pagination} onPageChange={setPage} />
         </div>
       </div>
+
+      <Sheet open={mobileFiltersOpen} onClose={() => setMobileFiltersOpen(false)} title="Filters" side="bottom">
+        <ToolFilters
+          categories={categories}
+          filters={filters}
+          onChange={(next) => {
+            updateFilters(next);
+          }}
+        />
+      </Sheet>
     </section>
   );
 }

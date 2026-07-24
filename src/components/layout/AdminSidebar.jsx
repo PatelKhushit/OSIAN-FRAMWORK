@@ -1,15 +1,16 @@
 import { NavLink } from 'react-router-dom';
+import { LayoutGrid, Wrench, FolderTree, MessageSquareText, Users, Sparkles, BarChart3, ScrollText } from 'lucide-react';
 import { cn } from '../../lib/utils.js';
 
 const LINKS = [
-  { to: '/admin', label: 'Dashboard', end: true },
-  { to: '/admin/tools', label: 'Tools' },
-  { to: '/admin/categories', label: 'Categories' },
-  { to: '/admin/reviews', label: 'Reviews' },
-  { to: '/admin/users', label: 'Users' },
-  { to: '/admin/premium', label: 'Premium Listings' },
-  { to: '/admin/analytics', label: 'Analytics' },
-  { to: '/admin/logs', label: 'Logs' },
+  { to: '/admin', label: 'Dashboard', end: true, icon: LayoutGrid },
+  { to: '/admin/tools', label: 'Tools', icon: Wrench },
+  { to: '/admin/categories', label: 'Categories', icon: FolderTree },
+  { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareText },
+  { to: '/admin/users', label: 'Users', icon: Users },
+  { to: '/admin/premium', label: 'Premium Listings', icon: Sparkles },
+  { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/admin/logs', label: 'Logs', icon: ScrollText },
 ];
 
 export default function AdminSidebar() {
@@ -22,11 +23,12 @@ export default function AdminSidebar() {
           end={link.end}
           className={({ isActive }) =>
             cn(
-              'whitespace-nowrap rounded-2xl px-4 py-3 text-sm font-medium transition',
-              isActive ? 'bg-cyan-500/10 text-cyan-300' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+              'focus-glow flex items-center gap-2.5 whitespace-nowrap rounded-2xl px-4 py-3 text-sm font-medium transition',
+              isActive ? 'bg-white/[0.06] text-foreground' : 'text-foreground-secondary hover:bg-white/[0.03] hover:text-foreground'
             )
           }
         >
+          <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
           {link.label}
         </NavLink>
       ))}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Search, Plus, Pencil, Trash2 } from 'lucide-react';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Input from '../../components/ui/Input.jsx';
@@ -9,6 +10,10 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Pagination from '../../components/ui/Pagination.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import Tooltip from '../../components/ui/Tooltip.jsx';
+import Reveal from '../../components/motion/Reveal.jsx';
+import Stagger, { StaggerItem } from '../../components/motion/Stagger.jsx';
 import { useToast } from '../../contexts/toast.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import * as toolsApi from '../../api/tools.api.js';
@@ -122,41 +127,57 @@ export default function AdminTools() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-white">Manage Tools</h1>
-          <p className="mt-2 text-sm text-slate-400">Add, edit, and remove OSINT tools from the directory.</p>
+      <Reveal>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Manage Tools</h1>
+            <p className="mt-2 text-sm text-foreground-secondary">Add, edit, and remove OSINT tools from the directory.</p>
+          </div>
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Add Tool
+          </Button>
         </div>
-        <Button onClick={openCreate}>+ Add Tool</Button>
-      </div>
+      </Reveal>
 
-      <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tools…" className="mt-6 max-w-sm" />
+      <div className="relative mt-6 max-w-sm">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted" aria-hidden="true" />
+        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tools…" className="pl-10" />
+      </div>
 
       <div className="mt-6 space-y-3">
         {tools === null ? (
           Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20" />)
         ) : tools.length === 0 ? (
-          <p className="text-sm text-slate-400">No tools found.</p>
+          <EmptyState icon={Search} title="No tools found" description="Try a different search term or add a new tool." />
         ) : (
-          tools.map((tool) => (
-            <Card key={tool._id} className="flex flex-wrap items-center justify-between gap-4 p-5">
-              <div>
-                <p className="font-semibold text-white">{tool.name}</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {tool.category?.name} • {tool.pricingType} • {tool.sourceType}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {tool.isPremiumListing && <Badge variant="warning">Premium</Badge>}
-                <Button variant="secondary" size="small" onClick={() => openEdit(tool)}>
-                  Edit
-                </Button>
-                <Button variant="ghost" size="small" onClick={() => setPendingDelete(tool)}>
-                  Delete
-                </Button>
-              </div>
-            </Card>
-          ))
+          <Stagger mode="mount" itemKey={tools.map((t) => t._id).join(',')} className="space-y-3">
+            {tools.map((tool) => (
+              <StaggerItem key={tool._id}>
+                <Card glow={false} className="flex flex-wrap items-center justify-between gap-4 p-5">
+                  <div>
+                    <p className="font-semibold text-foreground">{tool.name}</p>
+                    <p className="mt-1 text-xs text-foreground-muted">
+                      {tool.category?.name} • {tool.pricingType} • {tool.sourceType}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {tool.isPremiumListing && <Badge variant="cyan">Premium</Badge>}
+                    <Tooltip content="Edit tool">
+                      <Button variant="secondary" size="small" onClick={() => openEdit(tool)} aria-label={`Edit ${tool.name}`}>
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
+                    <Tooltip content="Delete tool">
+                      <Button variant="ghost" size="small" onClick={() => setPendingDelete(tool)} aria-label={`Delete ${tool.name}`}>
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
+                  </div>
+                </Card>
+              </StaggerItem>
+            ))}
+          </Stagger>
         )}
       </div>
 

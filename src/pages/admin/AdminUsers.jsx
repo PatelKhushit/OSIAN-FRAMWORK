@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Search, ShieldCheck, ShieldOff, UserX, Users } from 'lucide-react';
 import Card from '../../components/ui/Card.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -7,6 +8,10 @@ import Select from '../../components/ui/Select.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
 import Pagination from '../../components/ui/Pagination.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import Tooltip from '../../components/ui/Tooltip.jsx';
+import Reveal from '../../components/motion/Reveal.jsx';
+import Stagger, { StaggerItem } from '../../components/motion/Stagger.jsx';
 import { useToast } from '../../contexts/toast.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useAuth } from '../../contexts/auth.jsx';
@@ -73,13 +78,18 @@ export default function AdminUsers() {
 
   return (
     <div>
-      <div>
-        <h1 className="text-2xl font-semibold text-white">Manage Users</h1>
-        <p className="mt-2 text-sm text-slate-400">Search users, adjust roles, and manage account status.</p>
-      </div>
+      <Reveal>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Manage Users</h1>
+          <p className="mt-2 text-sm text-foreground-secondary">Search users, adjust roles, and manage account status.</p>
+        </div>
+      </Reveal>
 
       <div className="mt-6 flex flex-wrap gap-4">
-        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by username or email…" className="max-w-sm" />
+        <div className="relative max-w-sm flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted" aria-hidden="true" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by username or email…" className="pl-10" />
+        </div>
         <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="max-w-xs">
           <option value="">All roles</option>
           <option value="user">User</option>
@@ -91,33 +101,53 @@ export default function AdminUsers() {
         {users === null ? (
           Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20" />)
         ) : users.length === 0 ? (
-          <p className="text-sm text-slate-400">No users found.</p>
+          <EmptyState icon={Users} title="No users found" description="Try a different search term or filter." />
         ) : (
-          users.map((u) => (
-            <Card key={u.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold text-white">{u.username}</p>
-                  <Badge variant={u.role === 'admin' ? 'cyan' : 'default'}>{u.role}</Badge>
-                  {!u.isActive && <Badge variant="danger">Deactivated</Badge>}
-                </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  {u.email} • Joined {formatDate(u.createdAt)}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" size="small" onClick={() => handleRoleToggle(u)} disabled={u.id === currentUser.id}>
-                  {u.role === 'admin' ? 'Revoke admin' : 'Make admin'}
-                </Button>
-                <Button variant="secondary" size="small" onClick={() => handleStatusToggle(u)} disabled={u.id === currentUser.id}>
-                  {u.isActive ? 'Deactivate' : 'Reactivate'}
-                </Button>
-                <Button variant="ghost" size="small" onClick={() => setPendingAction(u)} disabled={u.id === currentUser.id}>
-                  Remove
-                </Button>
-              </div>
-            </Card>
-          ))
+          <Stagger mode="mount" itemKey={users.map((u) => u.id).join(',')} className="space-y-3">
+            {users.map((u) => (
+              <StaggerItem key={u.id}>
+                <Card glow={false} className="flex flex-wrap items-center justify-between gap-4 p-5">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-foreground">{u.username}</p>
+                      <Badge variant={u.role === 'admin' ? 'cyan' : 'default'}>{u.role}</Badge>
+                      {!u.isActive && <Badge variant="danger">Deactivated</Badge>}
+                    </div>
+                    <p className="mt-1 text-xs text-foreground-muted">
+                      {u.email} • Joined {formatDate(u.createdAt)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Tooltip content={u.role === 'admin' ? 'Revoke admin' : 'Make admin'}>
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        onClick={() => handleRoleToggle(u)}
+                        disabled={u.id === currentUser.id}
+                        aria-label={u.role === 'admin' ? `Revoke admin for ${u.username}` : `Make ${u.username} admin`}
+                      >
+                        {u.role === 'admin' ? <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" /> : <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+                      </Button>
+                    </Tooltip>
+                    <Button variant="secondary" size="small" onClick={() => handleStatusToggle(u)} disabled={u.id === currentUser.id}>
+                      {u.isActive ? 'Deactivate' : 'Reactivate'}
+                    </Button>
+                    <Tooltip content="Remove user">
+                      <Button
+                        variant="ghost"
+                        size="small"
+                        onClick={() => setPendingAction(u)}
+                        disabled={u.id === currentUser.id}
+                        aria-label={`Remove ${u.username}`}
+                      >
+                        <UserX className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
+                  </div>
+                </Card>
+              </StaggerItem>
+            ))}
+          </Stagger>
         )}
       </div>
 

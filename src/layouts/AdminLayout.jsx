@@ -1,17 +1,24 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { AnimatePresence } from 'motion/react';
 import Navbar from '../components/layout/Navbar.jsx';
 import AdminSidebar from '../components/layout/AdminSidebar.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
+import PageTransition from '../components/motion/PageTransition.jsx';
 
 export default function AdminLayout() {
+  const location = useLocation();
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),_transparent_35%),linear-gradient(135deg,_#020617,_#111827)] text-slate-100">
+    <div className="min-h-screen bg-background text-foreground">
       <Navbar />
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-10 lg:flex-row lg:px-8">
+      <div className="mx-auto flex max-w-container flex-col gap-8 px-6 py-10 lg:flex-row lg:px-8">
         <AdminSidebar />
         <main className="flex-1 pb-10">
           <ErrorBoundary>
-            <Outlet />
+            <AnimatePresence mode="wait">
+              <PageTransition key={location.pathname}>
+                <Outlet />
+              </PageTransition>
+            </AnimatePresence>
           </ErrorBoundary>
         </main>
       </div>

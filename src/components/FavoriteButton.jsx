@@ -1,6 +1,8 @@
+import { Heart } from 'lucide-react';
 import { useAuth } from '../contexts/auth.jsx';
+import { cn } from '../lib/utils.js';
 
-export default function FavoriteButton({ isFavorite, onToggle, className = '' }) {
+export default function FavoriteButton({ isFavorite, onToggle, className }) {
   const { user } = useAuth();
   if (!user) return null;
 
@@ -12,9 +14,10 @@ export default function FavoriteButton({ isFavorite, onToggle, className = '' })
         onToggle?.();
       }}
       aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-      className={`text-xl leading-none transition ${isFavorite ? 'text-rose-400' : 'text-slate-600 hover:text-rose-400'} ${className}`}
+      aria-pressed={isFavorite}
+      className={cn('focus-glow rounded-full p-1 transition', isFavorite ? 'text-foreground' : 'text-foreground-muted hover:text-foreground', className)}
     >
-      {isFavorite ? '♥' : '♡'}
+      <Heart className="h-5 w-5" fill={isFavorite ? 'currentColor' : 'none'} />
     </button>
   );
 }

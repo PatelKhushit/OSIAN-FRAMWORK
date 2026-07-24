@@ -1,28 +1,33 @@
-import React from 'react';
+import { forwardRef } from 'react';
+import { cva } from 'class-variance-authority';
+import { cn } from '../../lib/utils.js';
 
-const variants = {
-  primary: 'bg-cyan-500 text-slate-950 hover:bg-cyan-400 focus-visible:ring-cyan-300',
-  secondary: 'border border-slate-700 text-slate-200 hover:border-cyan-400 hover:text-white focus-visible:ring-slate-500',
-  ghost: 'text-slate-300 hover:text-white focus-visible:ring-slate-500',
-  danger: 'bg-rose-500 text-white hover:bg-rose-400 focus-visible:ring-rose-300',
-};
+const buttonVariants = cva(
+  'focus-glow relative inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40',
+  {
+    variants: {
+      variant: {
+        primary: 'bg-foreground text-background hover:shadow-[0_0_24px_rgba(255,255,255,0.35)] active:scale-[0.98]',
+        secondary: 'border border-border text-foreground hover:border-white/25 hover:bg-white/[0.03] active:scale-[0.98]',
+        ghost: 'text-foreground-secondary hover:bg-white/[0.04] hover:text-foreground active:scale-[0.98]',
+        danger: 'bg-red-500/90 text-white hover:bg-red-500 active:scale-[0.98]',
+      },
+      size: {
+        small: 'px-4 py-2 text-xs',
+        normal: 'px-5 py-3 text-sm',
+        large: 'px-6 py-3.5 text-base',
+      },
+    },
+    defaultVariants: { variant: 'primary', size: 'normal' },
+  }
+);
 
-const sizes = {
-  normal: 'px-5 py-3 text-sm',
-  small: 'px-4 py-2 text-xs',
-  large: 'px-6 py-3 text-base',
-};
-
-export default function Button({ variant = 'primary', size = 'normal', className = '', children, ...props }) {
-  const sizeClass = sizes[size] || sizes.normal;
-
+const Button = forwardRef(function Button({ variant, size, className, children, ...props }, ref) {
   return (
-    <button
-      type={props.type || 'button'}
-      className={['inline-flex items-center justify-center rounded-full font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-40', sizeClass, variants[variant], className].join(' ').trim()}
-      {...props}
-    >
+    <button ref={ref} type={props.type || 'button'} className={cn(buttonVariants({ variant, size }), className)} {...props}>
       {children}
     </button>
   );
-}
+});
+
+export default Button;

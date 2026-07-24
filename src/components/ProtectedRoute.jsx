@@ -6,7 +6,7 @@ export default function ProtectedRoute({ requireAdmin = false }) {
   const location = useLocation();
 
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Restoring session…</div>;
+    return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-foreground-muted">Restoring session…</div>;
   }
 
   if (!user) {
