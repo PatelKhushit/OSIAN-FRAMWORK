@@ -40,6 +40,7 @@ export const LOG_ACTIONS = Object.freeze({
   FAVORITE_REMOVE: 'favorite.remove',
   USER_ROLE_CHANGE: 'user.role_change',
   USER_DEACTIVATE: 'user.deactivate',
+  USER_PASSWORD_RESET: 'user.password_reset',
   PREMIUM_CREATE: 'premium.create',
   PREMIUM_UPDATE: 'premium.update',
   PREMIUM_DELETE: 'premium.delete',

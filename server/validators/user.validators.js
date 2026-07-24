@@ -19,4 +19,9 @@ export const adminUpdateUserValidators = [
   body('email').optional().trim().isEmail().withMessage('A valid email is required').normalizeEmail(),
 ];
 
-export default { updateMeValidators, changePasswordValidators, adminUpdateUserValidators };
+export const adminResetPasswordValidators = [
+  param('id').isMongoId().withMessage('Invalid user id'),
+  body('newPassword').isLength({ min: 6 }).withMessage('New password must be at least 6 characters'),
+];
+
+export default { updateMeValidators, changePasswordValidators, adminUpdateUserValidators, adminResetPasswordValidators };

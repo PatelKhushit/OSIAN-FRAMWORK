@@ -7,9 +7,15 @@ import {
   listUsers,
   getUserById,
   updateUser,
+  resetUserPassword,
   deleteUser,
 } from '../controllers/user.controller.js';
-import { updateMeValidators, changePasswordValidators, adminUpdateUserValidators } from '../validators/user.validators.js';
+import {
+  updateMeValidators,
+  changePasswordValidators,
+  adminUpdateUserValidators,
+  adminResetPasswordValidators,
+} from '../validators/user.validators.js';
 import { handleValidation } from '../middleware/validate.middleware.js';
 import { protect, authorize } from '../middleware/auth.middleware.js';
 import { ROLES } from '../config/constants.js';
@@ -26,6 +32,7 @@ router.delete('/me', deactivateMe);
 router.get('/', authorize(ROLES.ADMIN), listUsers);
 router.get('/:id', authorize(ROLES.ADMIN), getUserById);
 router.put('/:id', authorize(ROLES.ADMIN), adminUpdateUserValidators, handleValidation, updateUser);
+router.put('/:id/password', authorize(ROLES.ADMIN), adminResetPasswordValidators, handleValidation, resetUserPassword);
 router.delete('/:id', authorize(ROLES.ADMIN), deleteUser);
 
 export default router;

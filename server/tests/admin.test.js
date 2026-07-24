@@ -19,6 +19,7 @@ const ADMIN_ROUTES = [
   { method: 'get', path: '/api/logs' },
   { method: 'get', path: '/api/reviews' },
   { method: 'post', path: '/api/premium-services' },
+  { method: 'put', path: '/api/users/000000000000000000000000/password' },
 ];
 
 test('admin-only routes reject non-admin users with 403', async () => {
@@ -44,5 +45,33 @@ test('an admin cannot demote or deactivate their own account', async () => {
     .put(`/api/users/${user.id}`)
     .set('Authorization', `Bearer ${accessToken}`)
     .send({ isActive: false });
+  assert.equal(res.status, 400);
+});
+
+test('an admin can reset a user password, and the old password stops working', async () => {
+  const { accessToken: adminToken } = await registerAndLogin({ username: 'resetadmin', email: 'resetadmin@example.com', role: 'admin' });
+  const { user: target } = await registerAndLogin({ username: 'targetuser', email: 'targetuser@example.com', password: 'oldpassword' });
+
+  const resetRes = await request(app)
+    .put(`/api/users/${target.id}/password`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ newPassword: 'brandnewpassword' });
+  assert.equal(resetRes.status, 200);
+
+  const oldLogin = await request(app).post('/api/auth/login').send({ emailOrUsername: 'targetuser', password: 'oldpassword' });
+  assert.equal(oldLogin.status, 401);
+
+  const newLogin = await request(app).post('/api/auth/login').send({ emailOrUsername: 'targetuser', password: 'brandnewpassword' });
+  assert.equal(newLogin.status, 200);
+});
+
+test('resetting a password rejects one shorter than 6 characters', async () => {
+  const { accessToken: adminToken } = await registerAndLogin({ username: 'resetadmin2', email: 'resetadmin2@example.com', role: 'admin' });
+  const { user: target } = await registerAndLogin({ username: 'targetuser2', email: 'targetuser2@example.com' });
+
+  const res = await request(app)
+    .put(`/api/users/${target.id}/password`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ newPassword: '123' });
   assert.equal(res.status, 400);
 });

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Card from '../components/ui/Card.jsx';
 import Input from '../components/ui/Input.jsx';
 import Button from '../components/ui/Button.jsx';
+import Modal from '../components/ui/Modal.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import { useAuth } from '../contexts/auth.jsx';
 import { useToast } from '../contexts/toast.jsx';
@@ -11,6 +12,7 @@ import * as authApi from '../api/auth.api.js';
 export default function Login() {
   const [form, setForm] = useState({ emailOrUsername: '', password: '' });
   const [submitting, setSubmitting] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const { setUser } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -57,6 +59,15 @@ export default function Login() {
               required
               autoComplete="current-password"
             />
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setForgotOpen(true)}
+                className="focus-glow rounded text-xs font-semibold text-foreground-muted transition hover:text-foreground"
+              >
+                Forgot password?
+              </button>
+            </div>
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting ? 'Signing in…' : 'Sign In'}
             </Button>
@@ -70,6 +81,15 @@ export default function Login() {
           </p>
         </Card>
       </Reveal>
+
+      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Forgot your password?">
+        <p className="text-sm text-foreground-secondary">
+          Password resets are handled by a BlackVault administrator. Reach out to your workspace admin with the email address on your account, and they can set a new password for you from the admin panel.
+        </p>
+        <div className="mt-6 flex justify-end">
+          <Button onClick={() => setForgotOpen(false)}>Got it</Button>
+        </div>
+      </Modal>
     </section>
   );
 }

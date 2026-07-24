@@ -115,6 +115,26 @@ export const updateUser = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { user: user.toSafeObject() } });
 });
 
+export const resetUserPassword = asyncHandler(async (req, res) => {
+  const { newPassword } = req.body;
+  const user = await User.findById(req.params.id);
+  if (!user) throw ApiError.notFound('User not found');
+
+  user.password = newPassword;
+  await user.save();
+  await revokeAllRefreshTokensForUser(user._id);
+  await writeLog({
+    action: LOG_ACTIONS.USER_PASSWORD_RESET,
+    user: req.user._id,
+    req,
+    targetType: 'User',
+    targetId: user._id,
+    message: `Password reset for ${user.username} by admin`,
+  });
+
+  res.json({ success: true, message: `Password reset for ${user.username}` });
+});
+
 export const deleteUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) throw ApiError.notFound('User not found');
@@ -131,4 +151,4 @@ export const deleteUser = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'User deactivated' });
 });
 
-export default { getMe, updateMe, changePassword, deactivateMe, listUsers, getUserById, updateUser, deleteUser };
+export default { getMe, updateMe, changePassword, deactivateMe, listUsers, getUserById, updateUser, resetUserPassword, deleteUser };

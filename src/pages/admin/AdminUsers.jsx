@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Search, ShieldCheck, ShieldOff, UserX, Users } from 'lucide-react';
+import { Search, ShieldCheck, ShieldOff, UserX, Users, KeyRound } from 'lucide-react';
 import Card from '../../components/ui/Card.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Input from '../../components/ui/Input.jsx';
 import Select from '../../components/ui/Select.jsx';
+import Modal from '../../components/ui/Modal.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
 import Pagination from '../../components/ui/Pagination.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
@@ -27,6 +28,9 @@ export default function AdminUsers() {
   const debouncedSearch = useDebounce(search, 300);
   const [roleFilter, setRoleFilter] = useState('');
   const [pendingAction, setPendingAction] = useState(null);
+  const [resetTarget, setResetTarget] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [resetting, setResetting] = useState(false);
   const toast = useToast();
 
   const load = useCallback(() => {
@@ -73,6 +77,25 @@ export default function AdminUsers() {
       load();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Unable to remove user');
+    }
+  };
+
+  const openReset = (targetUser) => {
+    setResetTarget(targetUser);
+    setNewPassword('');
+  };
+
+  const handleResetPassword = async (event) => {
+    event.preventDefault();
+    setResetting(true);
+    try {
+      await usersApi.resetUserPassword(resetTarget.id, newPassword);
+      toast.success(`Password reset for ${resetTarget.username}`);
+      setResetTarget(null);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Unable to reset password');
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -132,6 +155,11 @@ export default function AdminUsers() {
                     <Button variant="secondary" size="small" onClick={() => handleStatusToggle(u)} disabled={u.id === currentUser.id}>
                       {u.isActive ? 'Deactivate' : 'Reactivate'}
                     </Button>
+                    <Tooltip content="Reset password">
+                      <Button variant="secondary" size="small" onClick={() => openReset(u)} aria-label={`Reset password for ${u.username}`}>
+                        <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
                     <Tooltip content="Remove user">
                       <Button
                         variant="ghost"
@@ -162,6 +190,29 @@ export default function AdminUsers() {
         onConfirm={handleDelete}
         onCancel={() => setPendingAction(null)}
       />
+
+      <Modal open={!!resetTarget} onClose={() => setResetTarget(null)} title={resetTarget ? `Reset password for ${resetTarget.username}` : 'Reset password'}>
+        <form onSubmit={handleResetPassword} className="space-y-4">
+          <Input
+            label="New password"
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            required
+            minLength={6}
+            autoComplete="new-password"
+          />
+          <p className="text-xs text-foreground-muted">This signs the user out of all devices and requires them to log in again with the new password.</p>
+          <div className="flex justify-end gap-3">
+            <Button type="button" variant="secondary" onClick={() => setResetTarget(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={resetting}>
+              {resetting ? 'Resetting…' : 'Reset password'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
