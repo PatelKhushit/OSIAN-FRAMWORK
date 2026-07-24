@@ -14,18 +14,13 @@ import Stagger, { StaggerItem } from '../components/motion/Stagger.jsx';
 import { useFavorites } from '../hooks/useFavorites.js';
 import * as categoriesApi from '../api/categories.api.js';
 import * as premiumApi from '../api/premiumServices.api.js';
-
-const STATS = [
-  { value: '90+', label: 'Curated tools' },
-  { value: '16', label: 'OSINT categories' },
-  { value: '100%', label: 'Secure JWT auth' },
-  { value: 'Free', label: 'To browse & bookmark' },
-];
+import * as toolsApi from '../api/tools.api.js';
 
 export default function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState([]);
+  const [toolCount, setToolCount] = useState(null);
   const [premiumTools, setPremiumTools] = useState(null);
   const { isFavorite, toggleFavorite } = useFavorites();
   const { ref: heroRef, scrollYProgress } = useParallaxRef(['start start', 'end start']);
@@ -35,11 +30,22 @@ export default function Home() {
       .listCategories()
       .then((res) => setCategories(res.data || []))
       .catch(() => setCategories([]));
+    toolsApi
+      .listTools({ limit: 1 })
+      .then((res) => setToolCount(res.pagination?.totalItems ?? null))
+      .catch(() => setToolCount(null));
     premiumApi
       .listPremiumServices()
       .then((res) => setPremiumTools((res.data || []).map((p) => p.tool).filter(Boolean)))
       .catch(() => setPremiumTools([]));
   }, []);
+
+  const stats = [
+    { value: toolCount !== null ? `${toolCount}` : '…', label: 'Curated tools' },
+    { value: categories.length ? `${categories.length}` : '…', label: 'OSINT categories' },
+    { value: '100%', label: 'Secure JWT auth' },
+    { value: 'Free', label: 'To browse & bookmark' },
+  ];
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -77,9 +83,9 @@ export default function Home() {
               </Reveal>
               <Reveal>
                 <p className="max-w-2xl text-lg leading-8 text-foreground-secondary">
-                  BlackVault organizes search engines, SOCMINT, threat intel platforms, breach databases, and dozens more
-                  categories into a single searchable directory — it doesn&apos;t perform OSINT, it helps you find the
-                  right tool for the job.
+                  BlackVault organizes geolocation intelligence, reverse image search, breach &amp; leak databases, and
+                  phone intelligence tools into a single searchable directory — it doesn&apos;t perform OSINT, it helps
+                  you find the right tool for the job.
                 </p>
               </Reveal>
               <Reveal>
@@ -89,7 +95,7 @@ export default function Home() {
                     <input
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search 90+ OSINT tools…"
+                      placeholder={toolCount !== null ? `Search ${toolCount} OSINT tools…` : 'Search OSINT tools…'}
                       className="focus-glow w-full rounded-full border border-border bg-surface py-3 pl-12 pr-5 text-sm text-foreground outline-none placeholder:text-foreground-muted"
                     />
                   </div>
@@ -119,7 +125,7 @@ export default function Home() {
                   <h2 className="mt-3 text-2xl font-semibold text-foreground">Built for modern intelligence workflows.</h2>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {STATS.map((stat) => (
+                  {stats.map((stat) => (
                     <div key={stat.label} className="rounded-2xl border border-border bg-background/60 p-5">
                       <p className="text-3xl font-semibold text-foreground">{stat.value}</p>
                       <p className="mt-2 text-sm text-foreground-muted">{stat.label}</p>
